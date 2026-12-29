@@ -50,6 +50,7 @@ autolink URLs that start with `javascript:`, `vbscript:`, `file:` or `data:`
 Not supported: setext headings, link reference definitions, entity references,
 raw HTML (it is escaped) and email autolinks. A soft line break is rendered as a
 space, and only ASCII whitespace and punctuation count as such around `*` and `_`.
+Parentheses in a link destination nest at most 32 deep (use `<...>` for more).
 
 ## Installation
 

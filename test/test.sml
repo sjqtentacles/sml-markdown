@@ -527,6 +527,56 @@ struct
                   let val html = Markdown.toHtml
                                    (CharVector.tabulate (10000, fn _ => #">") ^ "a")
                   in String.substring (html, 120000, 8) end)
+
+      (* ---- Unsafe URLs in disguise ---- *)
+      val () = Harness.section "Unsafe URLs in disguise"
+      val () = Harness.checkString "tabs, controls and case"
+                 ("<p><a href=\"\">x</a></p>",
+                  Markdown.toHtml "[x](<\001 JaVa\tScript:a>)")
+      val () = Harness.checkString "backslash escape"
+                 ("<p><a href=\"\">x</a></p>",
+                  Markdown.toHtml "[x](javascript\\:a)")
+      val () = Harness.checkString "an entity is not decoded"
+                 ("<p><a href=\"&amp;#106;avascript:a\">x</a></p>",
+                  Markdown.toHtml "[x](&#106;avascript:a)")
+      val () = Harness.checkString "XML type that starts like an image type"
+                 ("<p><a href=\"\">x</a></p>",
+                  Markdown.toHtml "[x](data:image/gif+xml,a)")
+      val () = Harness.checkString "image type without parameters"
+                 ("<p><img src=\"data:image/gif,a\" alt=\"x\"></p>",
+                  Markdown.toHtml "![x](data:image/gif,a)")
+
+      (* ---- Hostile input ----
+         Each of these takes well under a second in linear time, and minutes in
+         quadratic time. *)
+      val () = Harness.section "Hostile input"
+      fun rep (k, s) = String.concat (List.tabulate (k, fn _ => s))
+      val big = 100000
+      fun sizeOf s = size (Markdown.toHtml s)
+      val () = Harness.checkInt "runs that never match"
+                 (7 + 6 * big - 1, sizeOf (rep (big, "_a ") ^ rep (big, "a* ")))
+      val () = Harness.checkInt "nested brackets"
+                 (7 + 2 * big + 1, sizeOf (rep (big, "[") ^ "a" ^ rep (big, "]")))
+      val () = Harness.checkInt "links after open brackets"
+                 (7 + 18 * big, sizeOf (rep (big, "[") ^ rep (big, "[a](b)")))
+      val () = Harness.checkInt "links that never end"
+                 (7 + 5 * big, sizeOf (rep (big, "[a](b")))
+      val () = Harness.checkInt "quotes, then lazy lines"
+                 (8 + 25 * big + 2 * big,
+                  sizeOf (rep (big, ">") ^ "a" ^ rep (big, "\na")))
+      val () = Harness.checkInt "nested lists on one line"
+                 (18 * big + 1, sizeOf (rep (big, "- ") ^ "a"))
+      val () = Harness.checkInt "nested lists, then blank lines"
+                 (18 * big + 1, sizeOf (rep (big, "- ") ^ "a" ^ rep (big, "\n")))
+      val () = Harness.checkString "32 nested parentheses in a destination"
+                 ("<p><a href=\"" ^ rep (32, "(") ^ rep (32, ")") ^ "\">a</a></p>",
+                  Markdown.toHtml ("[a](" ^ rep (32, "(") ^ rep (32, ")") ^ ")"))
+      val () = Harness.checkString "breaks and lists on one line"
+                 ("<ul><li><ul><li><hr></li></ul></li></ul>",
+                  Markdown.toHtml "- + * * *")
+      val () = Harness.checkString "marker of another kind, then a break"
+                 ("<ul><li><hr></li></ul>",
+                  Markdown.toHtml "* - - -")
     in
       ()
     end
