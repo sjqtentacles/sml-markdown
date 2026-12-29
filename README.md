@@ -20,27 +20,36 @@ rasterize this "rendered page" with a small bitmap font.*
 
 - ATX headings (`#` .. `######`)
 - Paragraphs (soft-wrapped lines are joined with a space)
-- Fenced code blocks (` ``` `), with optional info string -> `class="language-…"`
-- Indented code blocks (4 spaces)
+- Fenced code blocks (` ``` ` or `~~~`); the first word of the info string ->
+  `class="language-…"`
+- Indented code blocks (4 spaces or a tab)
 - Blockquotes (`>`)
 - Unordered lists (`-`, `*`, `+`)
-- Ordered lists (`1.`, `2.`, …)
-- Nested lists (indent a marker by 2+ spaces)
-- Thematic breaks (`---`, `***`, `___`)
+- Ordered lists (`1.` or `1)`), with `start` when the first number is not 1
+- List items may hold several lines and any blocks, indented to the item's text
+  (2 columns under `- `, 3 under `1. `); blank lines between them make the list
+  loose (`<p>` in each item)
+- Thematic breaks (`---`, `***`, `___`, also spaced: `* * *`)
 
 **Inline**
 
 - Emphasis: `*x*` / `_x_` -> `<em>`
 - Strong: `**x**` / `__x__` -> `<strong>`
 - Code spans: `` `x` `` -> `<code>` (contents not parsed for inline)
-- Links: `[text](url)` -> `<a href>`
-- Images: `![alt](src)` -> `<img>`
+- Links: `[text](url "title")` -> `<a href title>`
+- Images: `![alt](src "title")` -> `<img>`
 - Autolinks: `<http://…>` -> `<a href>`
-- Hard line breaks (two trailing spaces) -> `<br>`
+- Hard line breaks (two trailing spaces or a backslash) -> `<br>`
 - Backslash escapes (`\*`, `` \` ``, …)
 
 All text and attribute values are HTML-escaped automatically by `sml-html`, so
-`<`, `>`, `&`, `"`, `'` in source text are emitted as entities.
+`<`, `>`, `&`, `"`, `'` in source text are emitted as entities. Link, image and
+autolink URLs that start with `javascript:`, `vbscript:`, `file:` or `data:`
+(except PNG, GIF, JPEG and WebP images) are replaced by an empty `href`/`src`.
+
+Not supported: setext headings, link reference definitions, entity references,
+raw HTML (it is escaped) and email autolinks. A soft line break is rendered as a
+space, and only ASCII whitespace and punctuation count as such around `*` and `_`.
 
 ## Installation
 
